@@ -11,6 +11,7 @@ input,select,button{font:inherit;color:var(--t);background:var(--c);border:2px s
 .img{position:relative;max-width:600px;margin:auto}.img img{width:100%;display:block}.img span{position:absolute;background:#ffe58a;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700}
 .f{display:flex;justify-content:space-between;font-weight:700}.s{border-bottom:3px solid var(--a);text-align:center;margin:10px 8%;font-size:.92rem;position:relative}.s:after{content:"▶";position:absolute;right:-6px;bottom:-13px;color:var(--a)}.s.g:after{content:"◀";right:auto;left:-6px}
 .note{color:var(--m);font-size:.9rem}
+.card{border-width:2px;border-radius:14px;margin:0 0 10px}.card b{display:block;margin-bottom:4px;color:var(--a)}
 </style>
 <style>
 [hidden]{display:none!important}
@@ -25,7 +26,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--c);color
 <nav><a href="#bases">Bases</a><a href="#chif">Chiffrement</a><a href="#hach">Hachage</a><a href="#sign">Signature</a><a href="#cert">Certificat</a><a href="#e8">Exercice 8</a><a href="#e9">Exercice 9</a><a href="#prat">Exercices 6 et 7</a></nav>
 <main>
 <h2 id="bases">Notions de base</h2><p class="note">Partie ajoutée par Claude, à comparer avec ton cours.</p>
-<div class="b"><b>Disponibilité</b> : le service est accessible quand on en a besoin. <b>Intégrité</b> : la donnée n’est pas modifiée. <b>Confidentialité</b> : seules les personnes autorisées y accèdent. <b>Preuve</b> (traçabilité, non-répudiation) : on sait qui a fait quoi et il ne peut pas le nier. <b>Authentification</b> : on vérifie l’identité.<br>Une <b>menace</b> est un danger possible, une <b>vulnérabilité</b> une faiblesse, une <b>attaque</b> l’exploitation de cette faiblesse.</div>
+<div class="b card"><b>Confidentialité</b>Seules les personnes autorisées accèdent à la donnée.</div><div class="b card"><b>Intégrité</b>La donnée n’est pas modifiée.</div><div class="b card"><b>Disponibilité</b>Le service est accessible quand on en a besoin.</div><div class="b card"><b>Preuve (traçabilité, non-répudiation)</b>On sait qui a fait quoi, et il ne peut pas le nier.</div><div class="b card"><b>Authentification</b>On vérifie l’identité.</div><div class="b card"><b>Menace</b>Un danger possible.</div><div class="b card"><b>Vulnérabilité</b>Une faiblesse d’un système.</div><div class="b card"><b>Attaque</b>L’exploitation d’une vulnérabilité.</div>
 <div class="q b">La donnée n’a pas été modifiée : [intégrité]. Seul le destinataire peut la lire : [confidentialité]. Le service reste accessible : [disponibilité]. Une faiblesse d’un système : une [vulnérabilité].</div>
 
 <h2 id="chif">Chiffrement</h2>
