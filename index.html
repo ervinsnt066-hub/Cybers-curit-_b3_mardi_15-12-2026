@@ -11,7 +11,7 @@ input,select,button{font:inherit;color:var(--t);background:var(--c);border:2px s
 .img{position:relative;max-width:600px;margin:auto}.img img{width:100%;display:block}.img span{position:absolute;background:#ffe58a;color:#000;display:flex;align-items:center;justify-content:center;font-weight:700}
 .f{display:flex;justify-content:space-between;font-weight:700}.s{border-bottom:3px solid var(--a);text-align:center;margin:10px 8%;font-size:.92rem;position:relative}.s:after{content:"▶";position:absolute;right:-6px;bottom:-13px;color:var(--a)}.s.g:after{content:"◀";right:auto;left:-6px}
 .note{color:var(--m);font-size:.9rem}
-.card{border-width:2px;border-radius:14px;margin:0 0 10px}.card b{display:block;margin-bottom:4px;color:var(--a)}
+.card{border-width:2px;border-radius:14px;margin:0 0 10px}.card b{display:block;margin-bottom:6px}
 </style>
 <style>
 [hidden]{display:none!important}
@@ -121,7 +121,43 @@ btn('📖 Mémo',memo,'Le cours et le schéma de l’exercice 8');
 btn('✍️ Exercices et schémas',()=>{clear();app.hidden=true;work.hidden=false},'Textes à trous, étapes à ordonner, exercices 6 à 9 (8 et 9 à l’examen)','feat');
 btn('🧠 Tous les thèmes',()=>run(mix(Q)),Q.length+' questions à choix multiples');
 T.forEach((t,n)=>{if(n){const l=Q.filter(q=>q[0]==n);btn(t,()=>run(mix(l)),l.length+' questions')}})}
-function memo(){clear();btn('← Retour au menu',menu);for(const e of work.querySelector('main').children){if(e.matches('h2,details,.b:not(.q):not(.o)')&&!e.querySelector('.img')&&!e.matches('#e9,#prat')&&!e.textContent.startsWith('Exercice 6')){const c=e.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('input,#o').forEach(x=>x.remove());app.append(c)}}btn('Retour au menu',menu)}
+function memo(){clear();btn('← Retour au menu',menu);
+const M=`#Notions de base
+Confidentialité|Seules les personnes autorisées accèdent à la donnée.
+Intégrité|La donnée n’est pas modifiée.
+Disponibilité|Le service est accessible quand on en a besoin.
+Preuve (traçabilité, non-répudiation)|On sait qui a fait quoi, et il ne peut pas le nier.
+Authentification|Vérification de l’identité.
+Menace|Danger possible.
+Vulnérabilité|Faiblesse d’un système.
+Attaque|Exploitation d’une vulnérabilité.
+#Chiffrement
+Chiffrement|Ensemble des techniques qui rendent des messages incompréhensibles.
+Chiffrement symétrique|Une seule clé chiffre et déchiffre, elle doit être partagée. Usages : confidentialité des données, clé de session.
+Chiffrement asymétrique|Paire de clés complémentaires (publique et privée) : ce que l’une chiffre, l’autre le déchiffre. Usages : confidentialité, signature numérique.
+Envoyer un secret à Bob|Alice chiffre avec la clé publique de Bob, Bob déchiffre avec sa clé privée.
+#Hachage
+Fonction de hachage|Transforme une donnée en une empreinte de taille fixe (ex. SHA-256). Elle est à sens unique.
+Comment ça marche|Donnée → fonction de hachage → empreinte. Une seule lettre changée modifie complètement l’empreinte : on compare deux empreintes pour détecter une modification.
+#Signature numérique
+Signature numérique|Garantit l’authenticité, l’intégrité et la non-répudiation, pas la confidentialité.
+Signer|Hacher le document, puis chiffrer l’empreinte avec sa clé privée.
+Vérifier|Déchiffrer la signature avec la clé publique du signataire et comparer les deux empreintes.
+#Certificat et PKI
+Certificat numérique|Sorte de carte d’identité numérique qui permet d’être sûr qu’une clé publique appartient à une entité.
+PKI (Public Key Infrastructure)|Système comprenant notamment des autorités de certification, qui garantissent l’authenticité et la validité des certificats.
+Autorité de certification (CA)|Tiers de confiance : vérifie l’identité du demandeur, crée et signe le certificat avec sa clé privée, tient la CRL.
+CSR (Certificate Signing Request)|Demande de certificat envoyée à la CA.
+CA racine|Certificat auto-signé, autorité reconnue par l’État. Sa confiance vient surtout de sa présence dans les navigateurs et systèmes.
+CA intermédiaire|Certifiée par une CA parente jusqu’à la racine. Renforce la sécurité, limite les risques, facilite la gestion.
+Certificat auto-signé|Non fiable (à éviter), contrairement à un certificat délivré par une CA intermédiaire.
+CRL|Liste des certificats révoqués. C’est une liste statique.
+OCSP|Protocole qui interroge en temps réel l’état d’un certificat.
+PEM|Format texte (.pem, .crt).
+DER|Format binaire (.der, .crt).
+PKCS#12|Format binaire (.p12, .pfx) : certificat et clé privée.`;
+M.split('\n').forEach(l=>{if(l[0]=='#')el('h2',l.slice(1));else{const[t,d]=l.split('|'),c=el('div','','b card');el('b',t,'',c);el('span',d,'',c)}});
+el('h2','Exercice 8 : le schéma');const s=work.querySelector('details').cloneNode(true);s.open=true;app.append(s);btn('Retour au menu',menu)}
 function run(list,open){let i=0,score=0;const bad=[];
 (function ask(){clear();btn('← Menu',menu);
 if(i==list.length){el('h2',score+' / '+i);el('p',score>=i*.8?'🏆 Excellent !':score>=i/2?'👍 Pas mal, relis tes erreurs.':'🌱 Ça viendra !');bad.forEach(q=>{const d=el('div','','b');el('b',q[1],'',d);el('div','Bonne réponse : '+q[2],'',d)});if(bad.length)btn('Refaire mes erreurs',()=>run(mix(bad),open),'','feat');return}
