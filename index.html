@@ -110,6 +110,32 @@ const Q=`1|Que garantit la confidentialité ?|Seules les personnes autorisées l
 5|Que vérifie le navigateur sur un certificat ?|Chaîne, signature, nom de domaine, validité, révocation, usages|Uniquement la date|La clé privée du serveur
 5|En HTTPS (modèle du cours), avec quoi la clé de session est-elle chiffrée ?|La clé publique du serveur|La clé privée de Bob|La clé privée de la CA
 5|Après la mise en place, avec quoi les données sont-elles chiffrées ?|La clé de session partagée|La clé privée du serveur|La clé publique de la CA`.split('\n').map(l=>l.split('|'));
+const X=`La confidentialité protège le secret, grâce au chiffrement. Ne pas confondre avec l’intégrité (pas de modification) ni la disponibilité (service accessible).
+L’intégrité se contrôle avec le hachage : si la donnée change, l’empreinte change. Elle ne rend pas la donnée secrète.
+La disponibilité concerne l’accès au service : une panne ou une attaque par déni de service (DoS) la remet en cause.
+La même clé sert dans les deux sens. La paire publique/privée correspond à l’asymétrique, l’empreinte au hachage.
+Il faut transmettre la clé à l’autre personne sans qu’elle soit interceptée. C’est pourquoi l’asymétrique sert à protéger la clé de session.
+Seule la clé privée de Bob pourra déchiffrer. Si Alice chiffrait avec sa propre clé privée, tout le monde pourrait lire avec sa clé publique.
+Bob est le seul à posséder sa clé privée. La clé publique qui a servi à chiffrer ne permet pas de déchiffrer.
+L’empreinte a toujours la même taille, quelle que soit la donnée (256 bits pour SHA-256). Ce n’est ni une clé ni un certificat.
+Le hachage n’est pas un chiffrement : il n’utilise pas de clé et n’est pas fait pour être inversé.
+C’est l’effet d’avalanche : une petite modification change toute l’empreinte, ce qui la rend facile à détecter.
+Seul le signataire possède sa clé privée : c’est ce qui prouve l’origine et empêche de nier.
+La clé publique est connue de tous : chacun peut vérifier la signature, mais seul le signataire a pu la créer.
+La signature ne cache pas le document. Pour la confidentialité, il faut en plus chiffrer avec la clé publique du destinataire.
+On compare l’empreinte recalculée à partir du document avec celle obtenue en déchiffrant la signature.
+Il lie une identité à une clé publique. Il ne contient jamais la clé privée.
+La CA signe avec sa clé privée ; on vérifie ensuite cette signature avec sa clé publique.
+La CSR est la demande envoyée à la CA. Elle contient l’identité du demandeur et sa clé publique, pas sa clé privée.
+Un certificat est révoqué avant sa date de fin, par exemple si sa clé privée a été volée.
+La CRL est une liste publiée périodiquement, donc pas toujours à jour. OCSP répond pour un certificat précis au moment de la demande.
+PKCS#12 regroupe certificat et clé privée : il faut le protéger par un mot de passe. PEM et DER sont les encodages (texte ou binaire) vus pour les certificats.
+PEM est lisible dans un éditeur de texte (lignes BEGIN / END). DER et PKCS#12 sont binaires.
+La racine est le sommet de la chaîne de confiance : elle signe elle-même son certificat.
+La clé de la racine reste protégée : si une intermédiaire est compromise, on peut la révoquer sans remplacer la racine.
+La date ne suffit pas : un certificat non expiré peut être révoqué ou ne pas correspondre au site. Le navigateur n’a jamais la clé privée du serveur.
+Seul le serveur peut la déchiffrer, avec sa clé privée. (Modèle du cours ; TLS 1.3 utilise Diffie-Hellman.)
+La clé de session est symétrique, donc beaucoup plus rapide que l’asymétrique pour de gros volumes.`.split('\n'),why=q=>X[Q.indexOf(q)];
 const T=['','Bases','Chiffrement','Hachage','Signature','Certificat et PKI'],app=document.getElementById('app'),work=document.getElementById('work');
 const mix=a=>[...a].sort(()=>Math.random()-.5);
 const el=(t,x,c,p=app)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;p.append(e);return e};
@@ -160,11 +186,11 @@ M.split('\n').forEach(l=>{if(l[0]=='#')el('h2',l.slice(1));else{const[t,d]=l.spl
 el('h2','Exercice 8 : le schéma');const s=work.querySelector('details').cloneNode(true);s.open=true;app.append(s);btn('Retour au menu',menu)}
 function run(list,open){let i=0,score=0;const bad=[];
 (function ask(){clear();btn('← Menu',menu);
-if(i==list.length){el('h2',score+' / '+i);el('p',score>=i*.8?'🏆 Excellent !':score>=i/2?'👍 Pas mal, relis tes erreurs.':'🌱 Ça viendra !');bad.forEach(q=>{const d=el('div','','b');el('b',q[1],'',d);el('div','Bonne réponse : '+q[2],'',d)});if(bad.length)btn('Refaire mes erreurs',()=>run(mix(bad),open),'','feat');return}
+if(i==list.length){el('h2',score+' / '+i);el('p',score>=i*.8?'🏆 Excellent !':score>=i/2?'👍 Pas mal, relis tes erreurs.':'🌱 Ça viendra !');bad.forEach(q=>{const d=el('div','','b');el('b',q[1],'',d);el('div','Bonne réponse : '+q[2],'',d);el('div',why(q),'note',d)});if(bad.length)btn('Refaire mes erreurs',()=>run(mix(bad),open),'','feat');return}
 const q=list[i];el('p',T[q[0]]+', question '+(i+1)+' / '+list.length);el('i','','',el('div','','bar')).style.width=i/list.length*100+'%';el('h3',q[1]);
 const next=ok=>{ok?score++:bad.push(q);i++;ask()};
-if(open){const a=el('textarea','');a.rows=3;const s=btn('Voir la réponse',()=>{s.remove();el('div',q[2],'b');btn('✅ J’avais juste',()=>next(true));btn('❌ J’avais faux',()=>next(false))})}
-else{let done=false;const bs=mix(q.slice(2)).map(o=>btn(o,e=>{if(done)return;done=true;const ok=o==q[2];bs.forEach(b=>{b.disabled=true;if(b.textContent==q[2])b.classList.add('ok')});if(!ok)e.currentTarget.classList.add('ko');el('p',ok?'🎉 Bien joué !':'😅 Presque !');btn('Continuer',()=>next(ok),'','feat')}))}})()}
+if(open){const a=el('textarea','');a.rows=3;const s=btn('Voir la réponse',()=>{s.remove();el('div',q[2]+'. '+why(q),'b');btn('✅ J’avais juste',()=>next(true));btn('❌ J’avais faux',()=>next(false))})}
+else{let done=false;const bs=mix(q.slice(2)).map(o=>btn(o,e=>{if(done)return;done=true;const ok=o==q[2];bs.forEach(b=>{b.disabled=true;if(b.textContent==q[2])b.classList.add('ok')});if(!ok)e.currentTarget.classList.add('ko');const c=el('div','','b card');el('b',ok?'🎉 Bien joué !':'😅 Presque !','',c);if(!ok){el('div','Ta réponse : '+e.currentTarget.textContent,'',c);el('div','Bonne réponse : '+q[2],'',c)}el('div',why(q),'',c);btn('Continuer',()=>next(ok),'','feat')}))}})()}
 const back=document.createElement('a');back.href='#';back.textContent='← Menu';back.onclick=e=>{e.preventDefault();menu()};work.querySelector('nav').prepend(back);menu();
 }
 </script></html>
